@@ -31,7 +31,6 @@ function useLocalStorage<T>(key: string, initialValue: T) {
       const raw = window.localStorage.getItem(key);
       if (raw != null) setValue(JSON.parse(raw) as T);
     } catch {}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   useEffect(() => {
     try {
@@ -47,7 +46,10 @@ function sleep(ms: number) {
 
 export default function Home() {
   const [tab, setTab] = useState<DrawType>("numbers");
-  const [history, setHistory] = useLocalStorage<HistoryEntry[]>("ms_history", []);
+  const [history, setHistory] = useLocalStorage<HistoryEntry[]>(
+    "ms_history",
+    []
+  );
 
   const [totalNumbers, setTotalNumbers] = useState<number>(10);
   const [quantityNumbers, setQuantityNumbers] = useState<number>(1);
@@ -58,6 +60,7 @@ export default function Home() {
   const [isDrawing, setIsDrawing] = useState(false);
   const [rollingItems, setRollingItems] = useState<string[]>([]);
   const rollingIntervalRef = useRef<number | null>(null);
+  const [currentResult, setCurrentResult] = useState<string[]>([]);
 
   const parsedList = useMemo(() => {
     return listText
@@ -67,7 +70,8 @@ export default function Home() {
   }, [listText]);
 
   const startRolling = useCallback((pool: string[]) => {
-    if (rollingIntervalRef.current) window.clearInterval(rollingIntervalRef.current);
+    if (rollingIntervalRef.current)
+      window.clearInterval(rollingIntervalRef.current);
     setRollingItems([]);
     const id = window.setInterval(() => {
       const picks = sampleUnique(pool, Math.min(5, pool.length));
@@ -87,6 +91,13 @@ export default function Home() {
     return () => stopRolling();
   }, [stopRolling]);
 
+  // Keep the highlighted result in sync with latest history when not drawing
+  useEffect(() => {
+    if (!isDrawing) {
+      setCurrentResult(history[0]?.result ?? []);
+    }
+  }, [history, isDrawing]);
+
   const onDrawNumbers = useCallback(async () => {
     const total = Math.max(1, Math.floor(totalNumbers));
     const qty = Math.min(Math.max(1, Math.floor(quantityNumbers)), total);
@@ -98,6 +109,7 @@ export default function Home() {
     const result = sampleUnique(pool, qty);
     setIsDrawing(false);
     fireConfetti();
+    setCurrentResult(result);
     const entry: HistoryEntry = {
       id: crypto.randomUUID(),
       type: "numbers",
@@ -106,7 +118,14 @@ export default function Home() {
       createdAt: Date.now(),
     };
     setHistory([entry, ...history].slice(0, 50));
-  }, [history, quantityNumbers, setHistory, startRolling, stopRolling, totalNumbers]);
+  }, [
+    history,
+    quantityNumbers,
+    setHistory,
+    startRolling,
+    stopRolling,
+    totalNumbers,
+  ]);
 
   const onDrawList = useCallback(async () => {
     const pool = parsedList;
@@ -119,6 +138,7 @@ export default function Home() {
     const result = sampleUnique(pool, qty);
     setIsDrawing(false);
     fireConfetti();
+    setCurrentResult(result);
     const entry: HistoryEntry = {
       id: crypto.randomUUID(),
       type: "list",
@@ -127,7 +147,15 @@ export default function Home() {
       createdAt: Date.now(),
     };
     setHistory([entry, ...history].slice(0, 50));
-  }, [history, listText, parsedList, quantityList, setHistory, startRolling, stopRolling]);
+  }, [
+    history,
+    listText,
+    parsedList,
+    quantityList,
+    setHistory,
+    startRolling,
+    stopRolling,
+  ]);
 
   const clearHistory = useCallback(() => setHistory([]), [setHistory]);
 
@@ -203,7 +231,10 @@ export default function Home() {
             <CardContent>
               <div className="grid gap-4">
                 <div>
-                  <Label htmlFor="list">Itens (separe por vírgula, ponto e vírgula ou quebra de linha)</Label>
+                  <Label htmlFor="list">
+                    Itens (separe por vírgula, ponto e vírgula ou quebra de
+                    linha)
+                  </Label>
                   <Textarea
                     id="list"
                     rows={6}
@@ -225,7 +256,10 @@ export default function Home() {
                 </div>
               </div>
               <div className="mt-4 flex items-center gap-3">
-                <Button onClick={onDrawList} disabled={isDrawing || parsedList.length === 0}>
+                <Button
+                  onClick={onDrawList}
+                  disabled={isDrawing || parsedList.length === 0}
+                >
                   {isDrawing ? "Sorteando..." : "Sortear"}
                 </Button>
                 <Button
@@ -245,6 +279,26 @@ export default function Home() {
         </TabsContent>
       </Tabs>
 
+      {currentResult.length > 0 && !isDrawing ? (
+        <Card className="mt-6 border-2 border-yellow-300 dark:border-yellow-400">
+          <CardHeader>
+            <CardTitle>Último resultado</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap items-center gap-3">
+              {currentResult.map((t, i) => (
+                <span
+                  key={`${t}-${i}`}
+                  className="rounded-xl bg-yellow-300 px-4 py-2 text-lg font-semibold text-black shadow-sm ring-1 ring-yellow-400/60 dark:bg-yellow-400 dark:text-black"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
       <section className="mt-10">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Histórico</h2>
@@ -255,11 +309,16 @@ export default function Home() {
           ) : null}
         </div>
         {history.length === 0 ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Nenhum sorteio ainda.</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Nenhum sorteio ainda.
+          </p>
         ) : (
           <ul className="grid gap-3">
             {history.map((h) => (
-              <li key={h.id} className="rounded-md border border-gray-200 p-3 dark:border-gray-800">
+              <li
+                key={h.id}
+                className="rounded-md border border-gray-200 p-3 dark:border-gray-800"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-sm text-gray-500 dark:text-gray-400">
                     {new Date(h.createdAt).toLocaleString()}
@@ -269,7 +328,9 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="mt-2 text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">Resultado:</span>{" "}
+                  <span className="text-gray-500 dark:text-gray-400">
+                    Resultado:
+                  </span>{" "}
                   <span className="font-medium">{h.result.join(", ")}</span>
                 </div>
               </li>
@@ -313,7 +374,13 @@ function sampleUnique<T>(array: T[], k: number): T[] {
   return pool.slice(0, n);
 }
 
-function RollingArea({ items, visible }: { items: string[]; visible: boolean }) {
+function RollingArea({
+  items,
+  visible,
+}: {
+  items: string[];
+  visible: boolean;
+}) {
   if (!visible || items.length === 0) return null;
   return (
     <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-white/70 backdrop-blur-sm dark:bg-black/40">
@@ -330,4 +397,3 @@ function RollingArea({ items, visible }: { items: string[]; visible: boolean }) 
     </div>
   );
 }
-
