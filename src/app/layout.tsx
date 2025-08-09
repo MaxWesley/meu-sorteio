@@ -28,6 +28,19 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
+        <footer className="mt-16 border-t border-gray-200 dark:border-gray-800">
+          <div className="mx-auto max-w-3xl px-6 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+            Criado por{' '}
+            <a
+              href="https://wa.me/5521991433398"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium underline underline-offset-4 hover:no-underline"
+            >
+              Max Wesley
+            </a>
+          </div>
+        </footer>
       </body>
     </html>
   );
