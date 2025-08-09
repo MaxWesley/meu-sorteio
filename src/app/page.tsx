@@ -204,7 +204,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="mt-4 flex items-center gap-3">
-                <Button onClick={onDrawNumbers} disabled={isDrawing}>
+                <Button onClick={onDrawNumbers} disabled={isDrawing} type="button">
                   {isDrawing ? "Sorteando..." : "Sortear"}
                 </Button>
                 <Button
@@ -215,6 +215,7 @@ export default function Home() {
                     setTotalNumbers(10);
                   }}
                   title="Resetar"
+                  type="button"
                 >
                   <Repeat className="h-5 w-5" />
                 </Button>
@@ -259,6 +260,7 @@ export default function Home() {
                 <Button
                   onClick={onDrawList}
                   disabled={isDrawing || parsedList.length === 0}
+                  type="button"
                 >
                   {isDrawing ? "Sorteando..." : "Sortear"}
                 </Button>
@@ -270,6 +272,7 @@ export default function Home() {
                     setQuantityList(1);
                   }}
                   title="Resetar"
+                  type="button"
                 >
                   <Repeat className="h-5 w-5" />
                 </Button>
@@ -303,7 +306,7 @@ export default function Home() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Histórico</h2>
           {history.length > 0 ? (
-            <Button variant="outline" size="sm" onClick={clearHistory}>
+            <Button variant="outline" size="sm" onClick={clearHistory} type="button">
               <Trash2 className="mr-2 h-4 w-4" /> Limpar
             </Button>
           ) : null}

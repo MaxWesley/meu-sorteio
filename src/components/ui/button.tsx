@@ -34,15 +34,19 @@ const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "default", size = "md", ...props }, ref) => (
+  (
+    { className, variant = "default", size = "md", type = "button", ...props },
+    ref,
+  ) => (
     <button
       ref={ref}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50 disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50 disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none touch-manipulation active:scale-[.98]",
         variantClasses[variant],
         sizeClasses[size],
         className,
       )}
+      type={type}
       {...props}
     />
   ),
